@@ -1,4 +1,4 @@
-﻿extends RefCounted
+extends RefCounted
 ## Общие константы и helpers для client/server.
 ## Сервер читает JSON-строки по одной, TCP без HTTP.
 ## Клиент подключается к своему серверу или к облаку Supabase
@@ -40,7 +40,7 @@ const GROUP_MAX_MEMBERS := 32
 const GROUP_TITLE_MAX := 32
 
 ## ---- Версия и обновления ----
-const APP_VERSION := "2.4"
+const APP_VERSION := "2.4.1"
 
 ## ---- Слабый ИИ: живёт только на устройстве, работает без интернета ----
 ## Особый адрес чата: не ник и не группа. В список людей он не попадает
@@ -71,6 +71,20 @@ static func apk_url() -> String:
 	return SITE_URL + APK_FILE
 
 const CHANGELOG := [
+	{
+		"version": "2.4.1",
+		"date": "06.12.2026",
+		"ru": [
+			"Исправлено: ник снова закрепляется за учётной записью — при каждом подключении, а не один раз.",
+			"Письма и «кто в сети» больше не теряются у обычных, не демо-аккаунтов.",
+			"Ник закрепляется сразу после входа с паролем."
+		],
+		"en": [
+			"Fixed: the nickname is claimed on every connection again, not just once.",
+			"Messages and presence no longer get lost for regular, non-demo accounts.",
+			"The nickname is claimed right after signing in with a password."
+		]
+	},
 	{
 		"version": "2.4",
 		"date": "19.11.2026",

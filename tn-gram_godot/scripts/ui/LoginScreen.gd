@@ -209,6 +209,12 @@ func _try_login(nick: String, password: String) -> void:
 			password_for = nick
 			rebuild()
 			return
+		if verdict == "ok":
+			# Пропуск уже есть — сразу закрепляем ник, не дожидаясь подключения.
+			Net.auth_token = Store.auth_token()
+			var host := app()
+			if host != null and host.has_method("check_nick"):
+				host.check_nick()
 	navigate.emit("chats", null)
 
 ## Облако вообще применимо? В проверках настоящее облако не трогаем.
@@ -292,6 +298,10 @@ func _login_cloud_only(nick: String, password: String) -> void:
 	Store.set_session(clean, state["session"])
 	var result := Store.login(clean, password)
 	if bool(result.get("ok", false)):
+		Net.auth_token = Store.auth_token()
+		var host := app()
+		if host != null and host.has_method("check_nick"):
+			host.check_nick()
 		navigate.emit("chats", null)
 		return
 	error_code = String(result.get("error", ""))

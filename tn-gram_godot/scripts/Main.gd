@@ -87,6 +87,8 @@ func _ping_tick() -> void:
 	if not is_inside_tree():
 		return
 	Net.measure_ping()
+	# Заодно добиваем закрепление ника, если оно ещё не прошло.
+	check_nick()
 
 ## Пульс приложения: «я здесь» для облака и вопрос «кто ещё здесь».
 ## Работает тихо: если сети нет — просто ничего не делает.
@@ -363,29 +365,21 @@ func check_nick() -> void:
 	var host := Store.relay_host()
 	if not P.is_cloud(host):
 		return
-	_nick_checked = Store.current_nick
+	# Без пропуска закреплять нечего: сначала вход с паролем.
+	if Net.auth_token == "":
+		return
 	var nick := Store.current_nick
 	var key := Store.relay_key()
-	# Вошедшему ник закрепляет облако: оно знает, чья это учётная запись,
-	# и пароль по сети больше не сверяется.
-	if Net.auth_token != "":
-		Net.cloud_claim_with_token(host, key, nick, func(ok: bool, claimed: String) -> void:
-			if not ok or not is_inside_tree():
-				return
-			if claimed.strip_edges() == "":
-				Store.flag_nick_conflict())
-		return
-	var my_hash := String(Store.current_account().get("pass_hash", ""))
-	Net.cloud_lookup_nick(host, key, nick, func(ok: bool, taken: bool, other_hash: String) -> void:
-		if not ok or not is_inside_tree():
+	# Закрепляем ник за учётной записью. Пока не получилось — пробуем снова
+	# (вызывается и при подключении, и по таймеру): без этого облако не отдаст
+	# переписку и не примет сообщения.
+	Net.cloud_claim_with_token(host, key, nick, func(ok: bool, claimed: String) -> void:
+		if not ok or not is_inside_tree() or Store.current_nick != nick:
 			return
-		if taken:
-			# Ник занят, и пароль не наш — значит, за ним стоит другой человек.
-			if other_hash != my_hash:
-				Store.flag_nick_conflict()
+		if claimed.strip_edges() == "":
+			Store.flag_nick_conflict()
 			return
-		Net.cloud_claim_nick(host, key, nick, my_hash, func(_ok: bool, _busy: bool) -> void:
-			pass))
+		_nick_checked = nick)
 
 ## ---------------------------------------------------------------- фон
 
